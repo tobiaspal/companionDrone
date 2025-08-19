@@ -1,4 +1,5 @@
-local util = require("__core__/lualib/util")
+local util                 = require("__core__/lualib/util")
+local attach_beam_graphics = require("data/beam_sprites")
 
 local bot = util.copy(data.raw["construction-robot"]["construction-robot"])
 bot.name = "companion-construction-robot"
@@ -68,6 +69,8 @@ local bot_item =
   flags = {"only-in-cursor"}
 }
 
+
+
 local equipment =
 {
   type = "roboport-equipment",
@@ -101,7 +104,7 @@ local equipment =
   charging_energy = "1000kW",
   spawn_minimum = "0W",
 
-  robot_limit = 20,
+  robot_limit = 1000,
   construction_radius = 42,
   draw_construction_radius_visualization = false,
   spawn_and_station_height = 1,
@@ -162,7 +165,6 @@ local equipment_item =
   stack_size = 20
 }
 
-local attach_beam_graphics = require("data/beam_sprites")
 
 local build_beam = util.copy(data.raw["beam"]["electric-beam-no-sound"])
 build_beam.name = "companion-build-beam"
@@ -310,7 +312,7 @@ local drone =
   {
     type = "burner",
     fuel_categories = {"chemical"},
-    effectivity = 0.1,
+    effectivity = 0.25,
     fuel_inventory_size = 3,
     smoke =
     {
@@ -422,7 +424,23 @@ local layers = drone.graphics_set.base_animation.layers
 for k, layer in pairs (layers) do
   layer.repeat_count = 8
 end
-
+--[[
+table.insert(layers, 1,
+{ -- Added by Shockrift
+  filename = "__companion-drones__/10-jet-flame.png", -- todo: get sprite
+  priority = "medium",
+  blend_mode = "additive",
+  draw_as_glow = true,
+  width = 172,
+  height = 256,
+  frame_count = 8,
+  line_length = 8,
+  animation_speed = 0.5,
+  scale = 1.13/8,
+  shift = util.by_pixel(-0.5, 20),
+  direction_count = 1
+})
+]]
 local drone_item =
 {
   type = "item-with-entity-data",
@@ -594,7 +612,7 @@ local shield =
     height = 2,
     type = "full"
   },
-  max_shield_value = 500,
+  max_shield_value = 250,
   energy_source =
   {
     type = "electric",
@@ -602,75 +620,7 @@ local shield =
     input_flow_limit = "0.1MJ",
     usage_priority = "primary-input"
   },
-  energy_per_shield = "0.1MJ",
-  categories = {"companion"}
-}
-
-local shield_medium =
-{
-  type = "energy-shield-equipment",
-  name = "companion-shield-equipment-medium",
-  localised_name = {"companion-shield-medium"},
-  take_result = "companion-shield-equipment-medium",
-  hidden = true ,
-  flags = {"hidden", "only-in-cursor"},
-  sprite =
-  {
-    filename = "__base__/graphics/equipment/energy-shield-equipment.png",
-    width = 128,
-    height = 128,
-    priority = "medium",
-    scale = 0.5
-  },
-  shape =
-  {
-    width = 2,
-    height = 2,
-    type = "full"
-  },
-  max_shield_value = 200,
-  energy_source =
-  {
-    type = "electric",
-    buffer_capacity = "1MJ",
-    input_flow_limit = "0.1MJ",
-    usage_priority = "primary-input"
-  },
-  energy_per_shield = "0.1MJ",
-  categories = {"companion"}
-}
-
-local shield_hard =
-{
-  type = "energy-shield-equipment",
-  name = "companion-shield-equipment-hard",
-  localised_name = {"companion-shield-hard"},
-  take_result = "companion-shield-equipment-hard",
-  hidden = true ,
-  flags = {"hidden", "only-in-cursor"},
-  sprite =
-  {
-    filename = "__base__/graphics/equipment/energy-shield-equipment.png",
-    width = 128,
-    height = 128,
-    priority = "medium",
-    scale = 0.5
-  },
-  shape =
-  {
-    width = 2,
-    height = 2,
-    type = "full"
-  },
-  max_shield_value = 100,
-  energy_source =
-  {
-    type = "electric",
-    buffer_capacity = "1MJ",
-    input_flow_limit = "0.1MJ",
-    usage_priority = "primary-input"
-  },
-  energy_per_shield = "0.1MJ",
+  energy_per_shield = "0.01MJ",
   categories = {"companion"}
 }
 
@@ -698,53 +648,222 @@ local shield_item =
   stack_size = 20
 }
 
-local shield_item_medium =
-{
-  type = "item",
-  name = "companion-shield-equipment-medium",
-  localised_name = {"companion-shield-medium"},
-  icons =
-  {
-    {
-      icon = "__companion-drones-mjlfix__/drone-icon.png",
-      icon_size = 200
+local companion_shield_mk0 = {
+    type = "energy-shield-equipment",
+    name = "companion-shield-mk0",
+    localised_name = {"item-name.companion-shield-mk0"},
+    sprite = {
+        filename = "__base__/graphics/equipment/energy-shield-equipment.png",
+        width = 128,
+        height = 128,
+        priority = "medium",
+        scale = 0.5
     },
-    {
-      icon = "__base__/graphics/equipment/energy-shield-equipment.png",
-      icon_size = 64,
-      scale = 0.333,
-    }
-  },
-  place_as_equipment_result = "companion-shield-equipment",
-  subgroup = "companion",
-  order = "e",
-  default_request_amount = 1,
-  stack_size = 20
+    shape = {
+        width = 2,
+        height = 2,
+        type = "full"
+    },
+    max_shield_value = 30,
+    energy_source = {
+        type = "electric",
+        buffer_capacity = "25kJ",
+        input_flow_limit = "2kW",
+        usage_priority = "primary-input"
+    },
+    energy_per_shield = "2kJ",
+    categories = {"companion"}
 }
 
-local shield_item_hard =
-{
-  type = "item",
-  name = "companion-shield-equipment-hard",
-  localised_name = {"companion-shield-hard"},
-  icons =
-  {
-    {
-      icon = "__companion-drones-mjlfix__/drone-icon.png",
-      icon_size = 200
+local companion_shield_mk1 = util.table.deepcopy(companion_shield_mk0)
+companion_shield_mk1.name = "companion-shield-mk1"
+companion_shield_mk1.localised_name = {"item-name.companion-shield-mk1"}
+companion_shield_mk1.max_shield_value = 200
+companion_shield_mk1.energy_source.buffer_capacity = "150kJ"
+companion_shield_mk1.energy_source.input_flow_limit = "20kW"
+companion_shield_mk1.energy_per_shield = "10kJ"
+
+local companion_shield_mk2 = util.table.deepcopy(companion_shield_mk0)
+companion_shield_mk2.name = "companion-shield-mk2"
+companion_shield_mk2.localised_name = {"item-name.companion-shield-mk2"}
+companion_shield_mk2.max_shield_value = 500
+companion_shield_mk2.energy_source.buffer_capacity = "400kJ"
+companion_shield_mk2.energy_source.input_flow_limit = "50kW"
+companion_shield_mk2.energy_per_shield = "20kJ"
+
+local companion_shield_mk3 = util.table.deepcopy(companion_shield_mk0)
+companion_shield_mk3.name = "companion-shield-mk3"
+companion_shield_mk3.localised_name = {"item-name.companion-shield-mk3"}
+companion_shield_mk3.max_shield_value = 1200
+companion_shield_mk3.energy_source.buffer_capacity = "1MJ"
+companion_shield_mk3.energy_source.input_flow_limit = "120kW"
+companion_shield_mk3.energy_per_shield = "40kJ"
+
+local companion_shield_item_mk0 = {
+    type = "item",
+    name = "companion-shield-mk0",
+    localised_name = {"item-name.companion-shield-mk0"},
+    icons = {
+        {
+            icon = "__companion-drones-mjlfix__/drone-icon.png",
+            icon_size = 200
+        },
+        {
+            icon = "__base__/graphics/equipment/energy-shield-equipment.png",
+            icon_size = 64,
+            scale = 0.333,
+        }
     },
-    {
-      icon = "__base__/graphics/equipment/energy-shield-equipment.png",
-      icon_size = 64,
-      scale = 0.333,
-    }
-  },
-  place_as_equipment_result = "companion-shield-equipment",
-  subgroup = "companion",
-  order = "e",
-  default_request_amount = 1,
-  stack_size = 20
+    place_as_equipment_result = "companion-shield-mk0",
+    subgroup = "companion",
+    order = "e[mk0]",
+    default_request_amount = 1,
+    stack_size = 20
 }
+
+local companion_shield_item_mk1 = util.table.deepcopy(companion_shield_item_mk0)
+companion_shield_item_mk1.name = "companion-shield-mk1"
+companion_shield_item_mk1.localised_name = {"item-name.companion-shield-mk1"}
+companion_shield_item_mk1.place_as_equipment_result = "companion-shield-mk1"
+companion_shield_item_mk1.order = "e[mk1]"
+
+local companion_shield_item_mk2 = util.table.deepcopy(companion_shield_item_mk0)
+companion_shield_item_mk2.name = "companion-shield-mk2"
+companion_shield_item_mk2.localised_name = {"item-name.companion-shield-mk2"}
+companion_shield_item_mk2.place_as_equipment_result = "companion-shield-mk2"
+companion_shield_item_mk2.order = "e[mk2]"
+
+local companion_shield_item_mk3 = util.table.deepcopy(companion_shield_item_mk0)
+companion_shield_item_mk3.name = "companion-shield-mk3"
+companion_shield_item_mk3.localised_name = {"item-name.companion-shield-mk3"}
+companion_shield_item_mk3.place_as_equipment_result = "companion-shield-mk3"
+companion_shield_item_mk3.order = "e[mk3]"
+
+local companion_roboport_mk0 = {
+    type = "roboport-equipment",
+    name = "companion-roboport-mk0",
+    localised_name = {"item-name.companion-roboport-mk0"},
+    sprite = {
+        filename = "__base__/graphics/equipment/personal-roboport-equipment.png",
+        width = 128,
+        height = 128,
+        priority = "medium",
+        scale = 0.5
+    },
+    shape = {
+        width = 2,
+        height = 2,
+        type = "full"
+    },
+    energy_source = {
+        type = "electric",
+        buffer_capacity = "5MJ",
+        input_flow_limit = "50kW",
+        usage_priority = "secondary-input",
+    },
+    charging_energy = "10kW",
+    spawn_minimum = "0W",
+    robot_limit = 1,             -- Only 1 bot
+    construction_radius = 3,     -- Pitiful range
+    draw_construction_radius_visualization = false,
+    spawn_and_station_height = 1,
+    spawn_and_station_shadow_height_offset = 0,
+    charge_approach_distance = 2.6,
+    robots_shrink_when_entering_and_exiting = true,
+    recharging_animation = {
+        filename = "__base__/graphics/entity/roboport/roboport-recharging.png",
+        priority = "high",
+        width = 37,
+        height = 35,
+        frame_count = 16,
+        scale = 1.5,
+        animation_speed = 0.5
+    },
+    recharging_light = {intensity = 0.2, size = 2},
+    stationing_offset = {0, -2},
+    charging_station_shift = {0, -2},
+    charging_station_count = 1,
+    charging_distance = 0,
+    charging_threshold_distance = 0,
+    robot_vertical_acceleration = 5,
+    categories = {"companion"}
+}
+
+local companion_roboport_mk1 = util.table.deepcopy(companion_roboport_mk0)
+companion_roboport_mk1.name = "companion-roboport-mk1"
+companion_roboport_mk1.localised_name = {"item-name.companion-roboport-mk1"}
+companion_roboport_mk1.energy_source.buffer_capacity = "20MJ"
+companion_roboport_mk1.energy_source.input_flow_limit = "200kW"
+companion_roboport_mk1.charging_energy = "80kW"
+companion_roboport_mk1.robot_limit = 5
+companion_roboport_mk1.construction_radius = 5
+companion_roboport_mk1.charging_station_count = 1
+companion_roboport_mk1.recharging_light = {intensity = 0.3, size = 3}
+companion_roboport_mk1.robot_vertical_acceleration = 7
+
+local companion_roboport_mk2 = util.table.deepcopy(companion_roboport_mk0)
+companion_roboport_mk2.name = "companion-roboport-mk2"
+companion_roboport_mk2.localised_name = {"item-name.companion-roboport-mk2"}
+companion_roboport_mk2.energy_source.buffer_capacity = "50MJ"
+companion_roboport_mk2.energy_source.input_flow_limit = "500kW"
+companion_roboport_mk2.charging_energy = "250kW"
+companion_roboport_mk2.robot_limit = 16
+companion_roboport_mk2.construction_radius = 8
+companion_roboport_mk2.charging_station_count = 2
+companion_roboport_mk2.recharging_light = {intensity = 0.4, size = 4}
+companion_roboport_mk2.robot_vertical_acceleration = 10
+
+local companion_roboport_mk3 = util.table.deepcopy(companion_roboport_mk0)
+companion_roboport_mk3.name = "companion-roboport-mk3"
+companion_roboport_mk3.localised_name = {"item-name.companion-roboport-mk3"}
+companion_roboport_mk3.energy_source.buffer_capacity = "120MJ"
+companion_roboport_mk3.energy_source.input_flow_limit = "1MW"
+companion_roboport_mk3.charging_energy = "600kW"
+companion_roboport_mk3.robot_limit = 69
+companion_roboport_mk3.construction_radius = 12
+companion_roboport_mk3.charging_station_count = 4
+companion_roboport_mk3.recharging_light = {intensity = 0.6, size = 5}
+companion_roboport_mk3.robot_vertical_acceleration = 15
+
+local companion_roboport_item_mk0 = {
+    type = "item",
+    name = "companion-roboport-mk0",
+    localised_name = {"item-name.companion-roboport-mk0"},
+    icons = {
+        {
+            icon = "__companion-drones-mjlfix__/drone-icon.png",
+            icon_size = 200
+        },
+        {
+            icon = "__base__/graphics/equipment/personal-roboport-equipment.png",
+            icon_size = 64,
+            scale = 0.333,
+        }
+    },
+    place_as_equipment_result = "companion-roboport-mk0",
+    subgroup = "companion",
+    order = "f[mk0]",
+    default_request_amount = 1,
+    stack_size = 20
+}
+
+local companion_roboport_item_mk1 = util.table.deepcopy(companion_roboport_item_mk0)
+companion_roboport_item_mk1.name = "companion-roboport-mk1"
+companion_roboport_item_mk1.localised_name = {"item-name.companion-roboport-mk1"}
+companion_roboport_item_mk1.place_as_equipment_result = "companion-roboport-mk1"
+companion_roboport_item_mk1.order = "f[mk1]"
+
+local companion_roboport_item_mk2 = util.table.deepcopy(companion_roboport_item_mk0)
+companion_roboport_item_mk2.name = "companion-roboport-mk2"
+companion_roboport_item_mk2.localised_name = {"item-name.companion-roboport-mk2"}
+companion_roboport_item_mk2.place_as_equipment_result = "companion-roboport-mk2"
+companion_roboport_item_mk2.order = "f[mk2]"
+
+local companion_roboport_item_mk3 = util.table.deepcopy(companion_roboport_item_mk0)
+companion_roboport_item_mk3.name = "companion-roboport-mk3"
+companion_roboport_item_mk3.localised_name = {"item-name.companion-roboport-mk3"}
+companion_roboport_item_mk3.place_as_equipment_result = "companion-roboport-mk3"
+companion_roboport_item_mk3.order = "f[mk3]"
 
 local battery =
 {
@@ -852,7 +971,7 @@ local recipes =
     type = "recipe",
     name = "companion",
     enabled = true,
-    energy_required = 15,
+    energy_required = 120,
     ingredients =
     {
       {type="item", name="processing-unit", amount=100},
@@ -870,7 +989,7 @@ local recipes =
     type = "recipe",
     name = "companion-reactor-equipment",
     enabled = true,
-    energy_required = 100,
+    energy_required = 60,
     ingredients =
     {
       {type="item", name="processing-unit", amount=100},
@@ -886,7 +1005,7 @@ local recipes =
     type = "recipe",
     name = "companion-shield-equipment",
     enabled = true,
-    energy_required = 100,
+    energy_required = 30,
     ingredients =
     {
       {type="item", name="energy-shield-equipment", amount=10},
@@ -901,7 +1020,7 @@ local recipes =
     type = "recipe",
     name = "companion-roboport-equipment",
     enabled = true,
-    energy_required = 100,
+    energy_required = 30,
     ingredients =
     {
       {type="item", name="processing-unit", amount=50},
@@ -917,7 +1036,7 @@ local recipes =
     type = "recipe",
     name = "companion-defense-equipment",
     enabled = true,
-    energy_required = 100,
+    energy_required = 30,
     ingredients =
     {
       {type="item", name="processing-unit", amount=15},
@@ -1032,11 +1151,7 @@ data:extend
   plasma_projectile,
   companion_grid,
   shield,
-  shield_medium,
-  shield_hard,
   shield_item,
-  shield_item_medium,
-  shield_item_hard,
   --battery,
   --battery_item,
   reactor,
@@ -1046,6 +1161,48 @@ data:extend
   category,
   speed_sticker,
   attack_shortcut,
-  construct_shortcut
+  construct_shortcut, 
+  companion_shield_mk0,
+  companion_shield_mk1,
+  companion_shield_mk2,
+  companion_shield_mk3,
+  companion_roboport_mk0,
+  companion_roboport_mk1,
+  companion_roboport_mk2,
+  companion_roboport_mk3,
+  companion_shield_item_mk0,
+  companion_shield_item_mk1,
+  companion_shield_item_mk2,
+  companion_shield_item_mk3,
+  companion_roboport_item_mk0,
+  companion_roboport_item_mk1,
+  companion_roboport_item_mk2,
+  companion_roboport_item_mk3
+}
 
+data:extend{ -- Keybinds to toggle construction or attack mode
+    {
+        type = "custom-input",
+        name = "companion-construction-hotkey",
+        key_sequence = "",
+        consuming = "none",
+        order = "a[companion]-a[construction]",
+        localised_description = {"commands.companion-construction-hotkey"}
+    },
+    {
+        type = "custom-input",
+        name = "companion-attack-hotkey",
+        key_sequence = "",
+        consuming = "none",
+        order = "a[companion]-b[attack]",
+        localised_description = {"commands.companion-attack-hotkey"}
+    },
+    {
+        type = "custom-input",
+        name = "companion-force-search",
+        key_sequence = "",
+        consuming = "none",
+        order = "a[companion]-c[force-search]",
+        localised_description = {"commands.companion-force-search"}
+    }
 }
