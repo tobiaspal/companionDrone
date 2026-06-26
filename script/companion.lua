@@ -517,7 +517,6 @@ function Companion:get_speed_sticker()
         force  = self.entity.force,
         position = self.entity.position,
     }
-    if self.speed_sticker then self.speed_sticker.active = true end
     return self.speed_sticker
 end
 
@@ -573,7 +572,6 @@ function Companion:set_speed(speed)
         local sticker = self:get_speed_sticker()
         if sticker and sticker.valid then
             sticker.time_to_live = 11
-            sticker.active = true
         end
         local fx = self:get_speed_fx()
         if fx and fx.valid then
@@ -666,7 +664,7 @@ function Companion:robot_spawned(robot)
     self.robots[id] = robot
     if robot.valid then
         robot.destructible = false
-        robot.minable = false
+        robot.minable_flag = false
     end
     if self.entity and self.entity.valid and robot.valid then
         self.entity.surface.create_entity{
@@ -2783,7 +2781,7 @@ script.on_configuration_changed(function(e)
         if (companion.player and companion.player.valid) then
             companion.speed = companion.speed or 0
             companion:clear_passengers()
-            companion.entity.minable = true
+            companion.entity.minable_flag = true
         else
             companion.entity.destroy()
             script_data.companions[k] = nil

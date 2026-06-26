@@ -1,4 +1,13 @@
 ---------------------------------------------------------------------------------------------------
+Version: 3.2.0
+Date: 2026-06-26
+  Features:
+    - Port to Factorio 2.1.
+  Bugfixes:
+    - Fixed companion construction bot failing to load on Factorio 2.1 (max_speed must be >= speed).
+  Changes:
+    - Updated runtime API for 2.1: LuaEntity.minable writes use minable_flag; removed obsolete LuaEntity.active writes on speed stickers.
+---------------------------------------------------------------------------------------------------
 Version: 3.1.1
 Date: 2025-09-01
   Bugfixes:
