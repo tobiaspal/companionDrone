@@ -1,6 +1,6 @@
 The most up-to-date description can always be found here: https://mods.factorio.com/mod/companion-drones-mjlfix
 
-#Companion Drones in 2.0 and Space Age for YOU.
+#Companion Drones in 2.1 and Space Age for YOU.
 
 *Overview:* 
 This mod gives you a "Companion Drone" (and eventually multiple) to assist the player through all stages of Factorio gameplay. No mere roboport, this drone is a persistent, modular flying vehicle with advanced AI logic. It follows the player and assists in anything construction robots can do, manages its own inventory and refueling, and can (optionally) engage in combat.
